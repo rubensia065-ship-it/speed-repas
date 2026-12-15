@@ -113,15 +113,17 @@ Le mode local stocke toutes les données dans `.data/speed-repas.json` et les im
 ## Passer en production avec Supabase
 
 1. **Créer un projet** sur <https://supabase.com>.
-2. **Exécuter les migrations** `supabase/migrations/202612130001_initial_schema.sql`, `202612130002_order_location.sql`, `202612140001_drivers_and_dispatch.sql`, `202612140002_delivery_confirmation.sql` puis `202612140003_admin_notifications.sql` dans l'éditeur SQL du projet. Elles créent :
-   - les tables (`categories`, `products`, options, `promotions`, `delivery_zones`, `store_settings`, `orders`, `order_items`, `order_events`, `drivers`, `profiles`) ;
-   - les fonctions `place_order`, `get_order_by_token`, `admin_update_order_status`, `is_admin` ;
-   - les politiques RLS et le bucket de stockage `product-images` ;
-   - l'activation du realtime sur les commandes.
-   - La migration `202612140001_drivers_and_dispatch.sql` ajoute le statut `ready`, la table `drivers` (accès admin uniquement), les colonnes `driver_id`, `driver_name` et `dispatched_at` sur `orders`. Le schéma initial contient déjà ces éléments pour une installation neuve.
-   - La migration `202612140002_delivery_confirmation.sql` ajoute le jeton de confirmation (`delivery_confirmation_token`), son échéance (`delivery_confirmation_expires_at`) et la date de confirmation (`delivery_confirmed_at`), ainsi que les RPC `get_delivery_confirmation` et `confirm_delivery` (exécutables sans compte, limitées au jeton).
-   - La migration `202612140003_admin_notifications.sql` ajoute la table `admin_notifications` (RLS admin, historique des livraisons confirmées), l'ajoute à `supabase_realtime` et met à jour `confirm_delivery` pour créer la notification dans la même transaction.
-3. **Exécuter** `supabase/seed.sql` : catégories de base, bannières éditoriales, zones de livraison et réglages par défaut. Aucun produit inventé n'est inséré : ajoutez les vrais plats depuis l'admin.
+2. **Initialiser la base en une seule fois** : dans *SQL Editor → New query*, collez tout le contenu de `supabase/setup.sql` puis cliquez sur **Run**. Ce fichier regroupe, dans l'ordre, les 5 migrations et le seed ; il est ré-exécutable sans risque.
+
+   > Sans cette étape, les pages publiques s'affichent avec un catalogue vide et les journaux Supabase renvoient `PGRST205: Could not find the table 'public.categories' in the schema cache`. Vous pouvez vérifier que les tables existent dans *Table Editor*.
+
+   Le détail des migrations reste disponible dans `supabase/migrations/` si vous préférez les exécuter une par une :
+   - `202612130001_initial_schema.sql` : tables (`categories`, `products`, options, `promotions`, `delivery_zones`, `store_settings`, `orders`, `order_items`, `order_events`, `profiles`), fonctions (`place_order`, `get_order_by_token`, `admin_update_order_status`, `is_admin`), politiques RLS, bucket `product-images`, realtime sur les commandes ;
+   - `202612130002_order_location.sql` : localisation GPS des commandes ;
+   - `202612140001_drivers_and_dispatch.sql` : statut `ready`, table `drivers` (accès admin uniquement), colonnes `driver_id`, `driver_name` et `dispatched_at` sur `orders` ;
+   - `202612140002_delivery_confirmation.sql` : jeton de confirmation (`delivery_confirmation_token`), échéance (`delivery_confirmation_expires_at`), date de confirmation (`delivery_confirmed_at`) et RPC `get_delivery_confirmation` / `confirm_delivery` (exécutables sans compte, limitées au jeton) ;
+   - `202612140003_admin_notifications.sql` : table `admin_notifications` (RLS admin, historique des livraisons confirmées), ajout à `supabase_realtime` et mise à jour de `confirm_delivery` pour créer la notification dans la même transaction.
+3. **Le seed est inclus dans `setup.sql`** (`supabase/seed.sql`) : catégories de base, bannières éditoriales, zones de livraison et réglages par défaut. Aucun produit inventé n'est inséré : ajoutez les vrais plats depuis l'admin.
 4. **Créer l'administrateur** :
    - dans *Authentication → Users*, créez un utilisateur e-mail + mot de passe ;
    - copiez son UUID puis exécutez :
@@ -147,7 +149,7 @@ Le mode local stocke toutes les données dans `.data/speed-repas.json` et les im
 | `ALLOW_LOCAL_MODE` | `true` autorise le stockage JSON même en build de production (démo uniquement). |
 | `ADMIN_PASSWORD` | Mot de passe de l'admin **local**. |
 | `AUTH_SECRET` | Secret HMAC du cookie admin local (32+ caractères). |
-| `NEXT_PUBLIC_SITE_URL` | URL publique du site (SEO, sitemap, liens). Elle sert aussi de base au lien de confirmation envoyé au livreur : renseignez l'URL HTTPS de production. |
+| `NEXT_PUBLIC_SITE_URL` | URL publique du site (SEO, sitemap, liens). Elle sert aussi de base au lien de confirmation envoyé au livreur : renseignez l'URL HTTPS de production (sans slash final). À défaut sur Vercel, le domaine de production du projet (`VERCEL_PROJECT_PRODUCTION_URL`) est utilisé automatiquement. |
 | `ORDER_NOTIFICATION_EMAIL` | (Optionnel) destinataire des notifications de commande. |
 | `RESEND_API_KEY` | (Optionnel) clé Resend pour les e-mails de nouvelle commande. |
 | `ORDER_NOTIFICATION_FROM` | (Optionnel) expéditeur des e-mails. |

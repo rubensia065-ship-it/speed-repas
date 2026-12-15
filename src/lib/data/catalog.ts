@@ -50,6 +50,20 @@ function sortOptionGroups(groups: ProductOptionGroup[]) {
     }));
 }
 
+/**
+ * Les lectures publiques ne doivent jamais faire tomber une page entière :
+ * si la base n'est pas encore initialisée (tables absentes, cache PostgREST
+ * vide, réseau), on affiche un catalogue vide et l'incident est journalisé.
+ */
+async function readOrFallback<T>(label: string, run: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    console.error(`[catalog] lecture « ${label} » impossible`, error);
+    return fallback;
+  }
+}
+
 export async function getCategories(): Promise<Category[]> {
   if (isLocalMode) {
     const db = await readDb();
@@ -60,13 +74,19 @@ export async function getCategories(): Promise<Category[]> {
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("categories")
-    .select("id, slug, name, image_url, sort_order, is_active")
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as Category[];
+  return readOrFallback(
+    "catégories",
+    async () => {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, slug, name, image_url, sort_order, is_active")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Category[];
+    },
+    [],
+  );
 }
 
 export async function getProducts(filters: ProductFilters = {}): Promise<Product[]> {
@@ -100,55 +120,61 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
 
-  let categoryId: string | null = null;
-  if (filters.categorySlug) {
-    const { data: category } = await supabase
-      .from("categories")
-      .select("id")
-      .eq("slug", filters.categorySlug)
-      .eq("is_active", true)
-      .maybeSingle();
-    if (!category) return [];
-    categoryId = category.id;
-  }
+  return readOrFallback(
+    "produits",
+    async () => {
+      let categoryId: string | null = null;
+      if (filters.categorySlug) {
+        const { data: category } = await supabase
+          .from("categories")
+          .select("id")
+          .eq("slug", filters.categorySlug)
+          .eq("is_active", true)
+          .maybeSingle();
+        if (!category) return [];
+        categoryId = category.id;
+      }
 
-  let query = supabase
-    .from("products")
-    .select(PRODUCT_SELECT)
-    .eq("is_available", true);
+      let query = supabase
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("is_available", true);
 
-  if (categoryId) query = query.eq("category_id", categoryId);
-  if (search) query = query.ilike("name", `%${search}%`);
-  if (filters.popularOnly) query = query.eq("is_popular", true);
+      if (categoryId) query = query.eq("category_id", categoryId);
+      if (search) query = query.ilike("name", `%${search}%`);
+      if (filters.popularOnly) query = query.eq("is_popular", true);
 
-  switch (filters.sort) {
-    case "price_asc":
-      query = query.order("price_fcfa", { ascending: true });
-      break;
-    case "price_desc":
-      query = query.order("price_fcfa", { ascending: false });
-      break;
-    case "rating":
-      query = query.order("rating", { ascending: false, nullsFirst: false });
-      break;
-    default:
-      query = query
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true });
-  }
+      switch (filters.sort) {
+        case "price_asc":
+          query = query.order("price_fcfa", { ascending: true });
+          break;
+        case "price_desc":
+          query = query.order("price_fcfa", { ascending: false });
+          break;
+        case "rating":
+          query = query.order("rating", { ascending: false, nullsFirst: false });
+          break;
+        default:
+          query = query
+            .order("sort_order", { ascending: true })
+            .order("name", { ascending: true });
+      }
 
-  if (filters.limit) query = query.limit(filters.limit);
+      if (filters.limit) query = query.limit(filters.limit);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return ((data ?? []) as unknown as (Product & { option_groups?: { count: number }[] })[]).map(
-    (row) => {
-      const { option_groups: optionGroups, ...product } = row;
-      return {
-        ...product,
-        has_options: (optionGroups?.[0]?.count ?? 0) > 0,
-      } as Product;
+      const { data, error } = await query;
+      if (error) throw error;
+      return ((data ?? []) as unknown as (Product & { option_groups?: { count: number }[] })[]).map(
+        (row) => {
+          const { option_groups: optionGroups, ...product } = row;
+          return {
+            ...product,
+            has_options: (optionGroups?.[0]?.count ?? 0) > 0,
+          } as Product;
+        },
+      );
     },
+    [],
   );
 }
 
@@ -162,17 +188,23 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from("products")
-    .select(PRODUCT_DETAIL_SELECT)
-    .eq("slug", slug)
-    .eq("is_available", true)
-    .maybeSingle();
+  return readOrFallback(
+    "produit",
+    async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select(PRODUCT_DETAIL_SELECT)
+        .eq("slug", slug)
+        .eq("is_available", true)
+        .maybeSingle();
 
-  if (error) throw error;
-  if (!data) return null;
-  const product = data as unknown as ProductDetail;
-  return { ...product, option_groups: sortOptionGroups(product.option_groups ?? []) };
+      if (error) throw error;
+      if (!data) return null;
+      const product = data as unknown as ProductDetail;
+      return { ...product, option_groups: sortOptionGroups(product.option_groups ?? []) };
+    },
+    null,
+  );
 }
 
 export async function getPromotions(
@@ -187,17 +219,23 @@ export async function getPromotions(
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
-  let query = supabase
-    .from("promotions")
-    .select(
-      "id, title, subtitle, badge, image_url, cta_label, cta_href, placement, theme, sort_order, is_active",
-    )
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
-  if (placement) query = query.eq("placement", placement);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data ?? []) as Promotion[];
+  return readOrFallback(
+    "promotions",
+    async () => {
+      let query = supabase
+        .from("promotions")
+        .select(
+          "id, title, subtitle, badge, image_url, cta_label, cta_href, placement, theme, sort_order, is_active",
+        )
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (placement) query = query.eq("placement", placement);
+      const { data, error } = await query;
+      if (error) throw error;
+      return (data ?? []) as Promotion[];
+    },
+    [],
+  );
 }
 
 export async function getDeliveryZones(): Promise<DeliveryZone[]> {
@@ -210,13 +248,19 @@ export async function getDeliveryZones(): Promise<DeliveryZone[]> {
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("delivery_zones")
-    .select("id, name, fee_fcfa, is_active, sort_order")
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as DeliveryZone[];
+  return readOrFallback(
+    "zones de livraison",
+    async () => {
+      const { data, error } = await supabase
+        .from("delivery_zones")
+        .select("id, name, fee_fcfa, is_active, sort_order")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as DeliveryZone[];
+    },
+    [],
+  );
 }
 
 const defaultSettings: StoreSettings = {

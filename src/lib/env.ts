@@ -12,8 +12,23 @@ export const allowLocalMode =
 
 export const isLocalMode = !isSupabaseConfigured && allowLocalMode;
 
+function normalizeSiteUrl(value: string | undefined): string | undefined {
+  const raw = value?.trim();
+  if (!raw) return undefined;
+  try {
+    const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    return new URL(candidate).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+// En priorité l'URL publique configurée, sinon le domaine de production Vercel
+// (stable), puis l'URL du déploiement courant, puis le serveur local.
 export const siteUrl =
-  (process.env.NEXT_PUBLIC_SITE_URL?.trim() || undefined)?.replace(/\/$/, "") ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) ||
+  normalizeSiteUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+  normalizeSiteUrl(process.env.VERCEL_URL) ||
+  "http://localhost:3000";
 
 export const siteName = "Speed Repas";

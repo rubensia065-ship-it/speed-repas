@@ -14,6 +14,85 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
+  const action = request.headers.get("x-setup-action");
+  const envNames = Object.keys(process.env)
+    .filter((key) => /POSTGRES|DATABASE|SUPABASE/i.test(key))
+    .sort();
+
+  if (action === "create-admin") {
+    const body = (await request.json().catch(() => ({}))) as {
+      email?: string;
+      password?: string;
+    };
+    const email = String(body.email ?? "").trim();
+    const password = String(body.password ?? "");
+    const supabaseBase =
+      process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+    const serviceKey =
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY ||
+      process.env.SUPABASE_SERVICE_KEY ||
+      "";
+
+    if (!email || !password) {
+      return NextResponse.json({ error: "email ou mot de passe manquant" }, { status: 400 });
+    }
+    if (!supabaseBase || !serviceKey) {
+      return NextResponse.json(
+        { error: "clé service absente", available: envNames },
+        { status: 500 },
+      );
+    }
+
+    const created = await fetch(`${supabaseBase}/auth/v1/admin/users`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        authorization: `Bearer ${serviceKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ email, password, email_confirm: true }),
+    });
+    const createdBody = (await created.json().catch(() => ({}))) as { id?: string; msg?: string };
+    if (!created.ok || !createdBody.id) {
+      return NextResponse.json(
+        { error: "création du compte impossible", status: created.status, details: createdBody },
+        { status: 500 },
+      );
+    }
+
+    const connectionString =
+      process.env.POSTGRES_URL_NON_POOLING ||
+      process.env.POSTGRES_URL ||
+      process.env.DATABASE_URL ||
+      "";
+    const client = new Client({
+      connectionString: (() => {
+        try {
+          const parsed = new URL(connectionString);
+          parsed.searchParams.delete("sslmode");
+          parsed.searchParams.delete("sslrootcert");
+          parsed.searchParams.delete("ssl");
+          return parsed.toString();
+        } catch {
+          return connectionString;
+        }
+      })(),
+      ssl: { rejectUnauthorized: false },
+    });
+    try {
+      await client.connect();
+      await client.query(
+        "insert into public.profiles (id, role, full_name) values ($1, 'admin', 'Administrateur') on conflict (id) do update set role = 'admin', full_name = 'Administrateur'",
+        [createdBody.id],
+      );
+    } finally {
+      await client.end().catch(() => undefined);
+    }
+
+    return NextResponse.json({ ok: true, id: createdBody.id, email });
+  }
+
   const connectionString =
     process.env.POSTGRES_URL_NON_POOLING ||
     process.env.POSTGRES_URL ||

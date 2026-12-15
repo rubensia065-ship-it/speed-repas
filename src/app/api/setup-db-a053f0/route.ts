@@ -28,7 +28,17 @@ export async function POST(request: Request) {
   }
 
   const client = new Client({
-    connectionString,
+    connectionString: (() => {
+      try {
+        const parsed = new URL(connectionString);
+        parsed.searchParams.delete("sslmode");
+        parsed.searchParams.delete("sslrootcert");
+        parsed.searchParams.delete("ssl");
+        return parsed.toString();
+      } catch {
+        return connectionString;
+      }
+    })(),
     ssl: { rejectUnauthorized: false },
   });
 

@@ -1,4 +1,4 @@
-# Speed Repas
+﻿# Speed Repas
 
 Site de commande et de livraison de repas pour Ouagadougou : accueil éditorial, carte filtrable, panier, commande en ligne, suivi de commande et espace d'administration complet.
 
@@ -113,7 +113,7 @@ Le mode local stocke toutes les données dans `.data/speed-repas.json` et les im
 ## Passer en production avec Supabase
 
 1. **Créer un projet** sur <https://supabase.com>.
-2. **Initialiser la base en une seule fois** : dans *SQL Editor → New query*, collez tout le contenu de `supabase/setup.sql` puis cliquez sur **Run**. Ce fichier regroupe, dans l'ordre, les 5 migrations et le seed ; il est ré-exécutable sans risque.
+2. **Initialiser la base en une seule fois** : dans *SQL Editor → New query*, collez tout le contenu de `supabase/setup.sql` puis cliquez sur **Run**. Ce fichier regroupe, dans l'ordre, les 5 migrations et le seed. Exécutez-le une seule fois sur une base vide.
 
    > Sans cette étape, les pages publiques s'affichent avec un catalogue vide et les journaux Supabase renvoient `PGRST205: Could not find the table 'public.categories' in the schema cache`. Vous pouvez vérifier que les tables existent dans *Table Editor*.
 

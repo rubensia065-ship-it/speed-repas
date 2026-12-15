@@ -1,8 +1,8 @@
--- ============================================================================
+﻿-- ============================================================================
 -- SPEED REPAS — INITIALISATION COMPLÈTE DE LA BASE SUPABASE
 -- ============================================================================
 -- À exécuter UNE SEULE FOIS dans Supabase : SQL Editor → New query → Run.
--- Le script est ré-exécutable sans risque (create if not exists / on conflict).
+-- À exécuter une seule fois sur une base vide.
 -- Il crée toutes les tables, les fonctions, les politiques RLS, le bucket
 -- d'images, la publication realtime, puis insère les catégories, bannières,
 -- zones de livraison et réglages par défaut. Aucun produit n'est inventé :

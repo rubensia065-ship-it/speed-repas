@@ -44,6 +44,26 @@ export async function POST(request: Request) {
 
   try {
     await client.connect();
+
+    // Une table « orders » étrangère (créée hors de ce schéma) bloque la
+    // création de la nôtre : on la conserve sous un nom d'archive.
+    await client.query(`
+      do $$
+      declare backup text;
+      begin
+        if exists (
+          select 1 from information_schema.tables
+          where table_schema = 'public' and table_name = 'orders'
+        ) and not exists (
+          select 1 from information_schema.columns
+          where table_schema = 'public' and table_name = 'orders' and column_name = 'order_number'
+        ) then
+          backup := 'orders_legacy_' || to_char(now(), 'YYYYMMDDHH24MISS');
+          execute format('alter table public.orders rename to %I', backup);
+        end if;
+      end $$;
+    `);
+
     await client.query(SETUP_SQL);
 
     const categories = await client.query<{ count: number }>(
@@ -51,6 +71,9 @@ export async function POST(request: Request) {
     );
     const tables = await client.query<{ table_name: string }>(
       "select table_name from information_schema.tables where table_schema = 'public' order by table_name",
+    );
+    const legacy = await client.query<{ table_name: string }>(
+      "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'orders_legacy_%'",
     );
     const admins = await client.query<{ id: string; email: string | null; role: string }>(
       "select p.id, u.email, p.role from public.profiles p join auth.users u on u.id = p.id order by p.created_at limit 10",
@@ -60,6 +83,7 @@ export async function POST(request: Request) {
       ok: true,
       categories: categories.rows[0]?.count ?? 0,
       tables: tables.rows.map((row) => row.table_name),
+      legacy: legacy.rows.map((row) => row.table_name),
       users: admins.rows,
       using: connectionString.includes("pooler") ? "pooler" : "direct",
     });

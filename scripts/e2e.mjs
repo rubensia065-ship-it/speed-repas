@@ -22,7 +22,7 @@ const context = await browser.newContext({
 });
 // Le clic « Envoyer au livreur » ouvre WhatsApp dans un nouvel onglet.
 // On intercepte wa.me pour ne jamais contacter le réseau pendant les tests.
-await context.route(/https:\/\/wa\.me\//, (route) =>
+await context.route(/https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) =>
   route.fulfill({
     status: 200,
     contentType: "text/html",
@@ -351,11 +351,11 @@ try {
     .getByRole("button", { name: /Envoyer au livreur sur WhatsApp/ })
     .click();
   const popup = await popupPromise;
-  await popup.waitForURL(/wa\.me/, { timeout: 15000 }).catch(() => {});
+  await popup.waitForURL(/api\.whatsapp\.com/, { timeout: 15000 }).catch(() => {});
   const whatsappUrl = popup.url();
   check(
     "WhatsApp: numéro du livreur",
-    whatsappUrl.startsWith("https://wa.me/22670001122"),
+    whatsappUrl.startsWith("https://api.whatsapp.com/send/?phone=22670001122"),
     whatsappUrl.split("?")[0],
   );
   const whatsappMessage = decodeURIComponent(whatsappUrl.split("text=")[1] ?? "");

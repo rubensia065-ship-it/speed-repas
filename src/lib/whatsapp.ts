@@ -20,7 +20,9 @@ export function whatsappDigits(raw: string): string {
 }
 
 export function whatsappHref(number: string, message: string): string {
-  return `https://wa.me/${whatsappDigits(number)}?text=${encodeURIComponent(message)}`;
+  // On utilise directement api.whatsapp.com : la redirection wa.me remplace les
+  // emojis du message par des caractères « � ».
+  return `https://api.whatsapp.com/send/?phone=${whatsappDigits(number)}&text=${encodeURIComponent(message)}`;
 }
 
 export function googleMapsPositionUrl(latitude: number, longitude: number): string {

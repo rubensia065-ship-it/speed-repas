@@ -131,7 +131,7 @@ export function SettingsForm({
                 name="deliveryFeeFcfa"
                 type="number"
                 min={0}
-                step={50}
+                step={1}
                 defaultValue={settings.delivery_fee_fcfa}
                 className={inputClass}
               />
@@ -142,7 +142,7 @@ export function SettingsForm({
                 name="freeDeliveryThresholdFcfa"
                 type="number"
                 min={0}
-                step={500}
+                step={1}
                 defaultValue={settings.free_delivery_threshold_fcfa}
                 className={inputClass}
               />
@@ -200,7 +200,7 @@ export function SettingsForm({
               <input
                 type="number"
                 min={0}
-                step={50}
+                step={1}
                 value={zone.feeFcfa}
                 onChange={(event) =>
                   setZones((current) =>

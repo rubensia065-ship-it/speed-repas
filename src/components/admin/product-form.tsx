@@ -224,7 +224,7 @@ export function ProductForm({
                 name="priceFcfa"
                 type="number"
                 min={0}
-                step={50}
+                step={1}
                 value={price}
                 onChange={(event) => setPrice(event.target.value)}
                 required
@@ -343,7 +343,7 @@ export function ProductForm({
                       <input
                         type="number"
                         min={0}
-                        step={50}
+                        step={1}
                         value={value.priceDeltaFcfa}
                         onChange={(event) =>
                           updateValue(group.key, value.key, {

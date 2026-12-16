@@ -14,10 +14,12 @@ import type {
   StoreSettings,
 } from "@/lib/types";
 
-const PRODUCT_SELECT =
-  "id, category_id, slug, name, description, price_fcfa, image_url, is_available, is_popular, rating, reviews_count, sort_order, category:categories(id, slug, name), option_groups(count)";
+const PRODUCT_BASE_SELECT =
+  "id, category_id, slug, name, description, price_fcfa, image_url, is_available, is_popular, rating, reviews_count, sort_order, category:categories(id, slug, name)";
 
-const PRODUCT_DETAIL_SELECT = `${PRODUCT_SELECT}, option_groups:product_option_groups(id, product_id, name, is_required, max_selections, sort_order, values:product_option_values(id, group_id, name, price_delta_fcfa, is_default, sort_order))`;
+const PRODUCT_SELECT = `${PRODUCT_BASE_SELECT}, option_groups:product_option_groups(count)`;
+
+const PRODUCT_DETAIL_SELECT = `${PRODUCT_BASE_SELECT}, option_groups:product_option_groups(id, product_id, name, is_required, max_selections, sort_order, values:product_option_values(id, group_id, name, price_delta_fcfa, is_default, sort_order))`;
 
 export type ProductFilters = {
   categorySlug?: string;

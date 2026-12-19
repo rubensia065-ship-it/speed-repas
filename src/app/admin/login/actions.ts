@@ -1,7 +1,8 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isLocalMode } from "@/lib/env";
 import {
@@ -39,6 +40,16 @@ export async function loginAction(
 
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { error: "Saisissez votre adresse e-mail." };
+
+  // Limitation des tentatives de connexion (par IP) contre la force brute.
+  const requestHeaders = await headers();
+  const ip = clientIp(new Request("http://localhost", { headers: requestHeaders }));
+  const limited = rateLimit(`admin-login:${ip}`, 10, 5 * 60_000);
+  if (!limited.ok) {
+    return {
+      error: `Trop de tentatives. Réessayez dans ${Math.ceil((limited.retryAfter ?? 300) / 60)} minute(s).`,
+    };
+  }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { error: "Supabase n'est pas configuré." };

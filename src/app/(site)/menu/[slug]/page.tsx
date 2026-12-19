@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/home/product-card";
 import { getProductBySlug, getProducts } from "@/lib/data/catalog";
 import { formatFcfa } from "@/lib/format";
 import { siteUrl } from "@/lib/env";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 type Params = Promise<{ slug: string }>;
 
@@ -77,7 +78,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-5 sm:px-6 sm:pt-7 lg:px-8">
         <nav

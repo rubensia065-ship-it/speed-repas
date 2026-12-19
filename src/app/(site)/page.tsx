@@ -12,6 +12,7 @@ import {
   getStoreSettings,
 } from "@/lib/data/catalog";
 import { siteUrl } from "@/lib/env";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export default async function HomePage() {
   const [categories, heroPromotions, offerPromotions, popularProducts, settings] =
@@ -54,7 +55,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <div className="mx-auto w-full max-w-7xl px-4 pb-4 pt-3 sm:px-6 sm:pt-5 lg:px-8">
         <HeroCarousel promotions={heroPromotions} />

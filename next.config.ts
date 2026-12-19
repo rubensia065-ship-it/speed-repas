@@ -9,9 +9,24 @@ const supabaseHost = (() => {
   }
 })();
 
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), payment=(), geolocation=(self)",
+  },
+  // Protection contre le clickjacking (l'admin ne doit jamais être encadré).
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   // Le projet vit dans C:\Users\USER\speed-repas alors qu'un package-lock.json
   // existe dans le dossier parent : on fixe explicitement la racine du projet.
   turbopack: { root: process.cwd() },

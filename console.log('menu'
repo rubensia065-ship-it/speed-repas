@@ -1,5 +1,0 @@
-admin login: 200 admin@speedrepas.bf
-products as admin: 200 0-0/1 [{"id":"28aa68be-1c7c-4f31-8284-e9689cfc8399","name":"Ruben","slug":"ruben","is_available":true,"is_popular":true,"price_fcfa":5000,"sort_order":-22,"image_url":"https://xfjrlzdahbjipfwojkus.supabase.co/storage/v1/object/public/product-images/products/1797421295465-15a70142.jpg"}]
-orders as admin: 200 [{"id":"b2207be2-c798-4f60-8818-be5ff1204d87","order_number":"SR-261216-00001","status":"cancelled"}]
-profiles as admin: 200 [{"id":"1a5ff7a7-e6e5-4e4d-9b3b-7fe9a082d614","role":"admin","full_name":"Administrateur"}]
-site /menu: 200 Ruben: true prix: false

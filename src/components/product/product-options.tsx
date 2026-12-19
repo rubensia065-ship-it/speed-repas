@@ -144,18 +144,18 @@ export function ProductOptions({ product }: { product: ProductDetail }) {
               type="button"
               aria-label="Diminuer la quantité"
               onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-              className="grid size-8 place-items-center rounded-full text-ink transition hover:bg-cream-deep"
+              className="grid size-11 place-items-center rounded-full text-ink transition hover:bg-cream-deep active:scale-95 sm:size-9"
             >
               <Minus className="size-4" />
             </button>
-            <span className="w-8 text-center text-sm font-bold" aria-live="polite">
+            <span className="w-9 text-center text-base font-bold sm:w-8 sm:text-sm" aria-live="polite">
               {quantity}
             </span>
             <button
               type="button"
               aria-label="Augmenter la quantité"
               onClick={() => setQuantity((value) => Math.min(20, value + 1))}
-              className="grid size-8 place-items-center rounded-full text-ink transition hover:bg-cream-deep"
+              className="grid size-11 place-items-center rounded-full text-ink transition hover:bg-cream-deep active:scale-95 sm:size-9"
             >
               <Plus className="size-4" />
             </button>

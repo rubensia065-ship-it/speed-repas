@@ -49,7 +49,7 @@ export function HeroCarousel({ promotions }: { promotions: Promotion[] }) {
         setPaused(false);
       }}
     >
-      <div className="relative h-[27rem] sm:h-[30rem] lg:h-[31rem]">
+      <div className="relative h-[24rem] min-[390px]:h-[27rem] sm:h-[30rem] lg:h-[31rem]">
         {slides.map((slide, slideIndex) => (
           <div
             key={slide.id}
@@ -115,7 +115,7 @@ export function HeroCarousel({ promotions }: { promotions: Promotion[] }) {
 
         {slides.length > 1 ? (
           <>
-            <div className="absolute bottom-5 left-5 z-10 flex items-center gap-2 sm:left-9 lg:left-12">
+            <div className="absolute bottom-3.5 left-4 z-10 flex items-center sm:bottom-5 sm:left-9 lg:left-12">
               {slides.map((slide, dotIndex) => (
                 <button
                   key={slide.id}
@@ -123,12 +123,16 @@ export function HeroCarousel({ promotions }: { promotions: Promotion[] }) {
                   onClick={() => go(dotIndex)}
                   aria-label={`Afficher la promotion ${dotIndex + 1}`}
                   aria-current={dotIndex === index}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    dotIndex === index
-                      ? "w-7 bg-amber"
-                      : "w-1.5 bg-white/40 hover:bg-white/70"
-                  }`}
-                />
+                  className="grid h-9 place-items-center px-1"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      dotIndex === index
+                        ? "w-7 bg-amber"
+                        : "w-1.5 bg-white/45 hover:bg-white/75"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
             <div className="absolute bottom-4 right-4 z-10 hidden items-center gap-1.5 sm:flex">

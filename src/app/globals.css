@@ -93,9 +93,15 @@
 html {
   scroll-behavior: smooth;
   background: var(--color-cream);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
   background:
     radial-gradient(1200px 600px at 85% -8%, rgb(242 180 65 / 0.12), transparent 60%),
     radial-gradient(900px 500px at 8% 8%, rgb(240 90 40 / 0.07), transparent 55%),
@@ -104,6 +110,14 @@ body {
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -webkit-touch-callout: none;
+}
+
+/* Repli pour les anciens iOS/Android qui ne connaissent pas les unités dvh. */
+.min-h-dvh,
+.min-h-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 ::selection {
@@ -147,6 +161,54 @@ body {
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
+}
+
+/* Ergonomie mobile (iOS Safari, Android Chrome, écrans 320 px et plus). */
+button,
+a,
+[role="button"],
+label,
+summary,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* 16 px minimum sur les champs : empêche le zoom automatique d'iOS Safari. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Flous plus légers sur mobile : meilleur défilement sur les téléphones modestes. */
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* Appareils sans support du flou d'arrière-plan : fonds lisibles sans surcoût. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header,
+  nav.fixed {
+    background-color: #fffdf9;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

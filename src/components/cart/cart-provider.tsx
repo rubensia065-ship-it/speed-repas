@@ -163,6 +163,13 @@ export function CartProvider({
           },
         ];
       });
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try {
+          navigator.vibrate(12);
+        } catch {
+          // Retour haptique indisponible (iOS).
+        }
+      }
       showToast(`${input.name} ajouté au panier`);
     },
     [showToast],
@@ -238,7 +245,7 @@ export function CartProvider({
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-8"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[90] flex flex-col items-center gap-2 px-4 md:bottom-8"
       >
         {toasts.map((toast) => (
           <div

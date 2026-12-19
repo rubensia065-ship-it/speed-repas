@@ -5,7 +5,7 @@ import type { StoreSettings } from "@/lib/types";
 
 export function SiteFooter({ settings }: { settings: StoreSettings }) {
   return (
-    <footer className="mt-16 bg-ink pb-28 pt-12 text-cream md:pb-10">
+    <footer className="mt-16 bg-ink pb-[calc(7rem+env(safe-area-inset-bottom))] pt-12 text-cream md:pb-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr]">
           <div>

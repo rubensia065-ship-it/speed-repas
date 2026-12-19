@@ -13,7 +13,7 @@ export function FloatingCartBar() {
   if (pathname.startsWith("/commande") || pathname === "/panier") return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[5.1rem] z-[75] px-4 md:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.1rem+env(safe-area-inset-bottom))] z-[75] px-4 md:hidden">
       <button
         type="button"
         onClick={openCart}

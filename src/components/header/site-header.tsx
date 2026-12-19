@@ -21,9 +21,9 @@ export function SiteHeader({ city }: { city: string }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-cream/85 backdrop-blur-xl">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-4 py-3 lg:h-20 lg:py-0">
+        <div className="flex items-center gap-3 py-2.5 sm:gap-4 sm:py-3 lg:h-20 lg:py-0">
           <div className="min-w-0 flex-1 lg:flex-none">
-            <p className="mb-1 text-[11px] font-semibold tracking-wide text-muted sm:text-xs">
+            <p className="mb-1 hidden text-xs font-semibold tracking-wide text-muted sm:block">
               Bonjour, gourmand <span aria-hidden="true">👋</span>
             </p>
             <Logo />
@@ -72,6 +72,7 @@ export function SiteHeader({ city }: { city: string }) {
               className="group relative flex h-11 items-center gap-2 rounded-2xl bg-orange px-3 text-white shadow-[0_10px_24px_-12px_rgba(240,90,40,0.9)] transition duration-200 hover:-translate-y-0.5 hover:bg-orange-deep sm:px-4"
             >
               <ShoppingBag className="size-[19px]" strokeWidth={2.2} />
+              <span className="sr-only">Ouvrir le panier, {mounted ? count : 0} article{mounted && count > 1 ? "s" : ""}</span>
               <span
                 key={mounted ? count : "initial"}
                 className={`grid min-w-5 place-items-center rounded-full bg-white/20 px-1 text-xs font-bold ${

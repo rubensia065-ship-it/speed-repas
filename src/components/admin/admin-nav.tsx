@@ -37,7 +37,7 @@ export function AdminNav({ mobile = false }: { mobile?: boolean }) {
             <Link
               key={link.href}
               href={link.href}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold transition ${
+              className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-bold transition active:scale-95 ${
                 active ? "bg-ink text-cream" : "text-ink-soft hover:bg-white"
               }`}
             >

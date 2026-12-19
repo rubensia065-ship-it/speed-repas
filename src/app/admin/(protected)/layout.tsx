@@ -47,13 +47,13 @@ export default async function ProtectedAdminLayout({
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 border-b border-line/80 bg-[#f7f1e8]/90 backdrop-blur-xl lg:hidden">
-          <div className="flex h-14 items-center justify-between px-4">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
             <Logo compact href="/admin" />
             <div className="flex items-center gap-1">
               <Link
                 href="/"
                 target="_blank"
-                className="grid size-9 place-items-center rounded-lg text-muted transition hover:bg-white hover:text-orange"
+                className="grid size-11 place-items-center rounded-lg text-muted transition hover:bg-white hover:text-orange active:scale-95"
                 aria-label="Voir le site"
               >
                 <ExternalLink className="size-4" />
@@ -66,7 +66,7 @@ export default async function ProtectedAdminLayout({
           <AdminNav mobile />
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 sm:py-7 lg:px-8 lg:pb-10">{children}</main>
       </div>
 
       <AdminNotifications initialNotifications={notifications} />

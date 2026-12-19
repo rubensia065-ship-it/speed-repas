@@ -41,7 +41,7 @@ export function CartSheet() {
             type="button"
             onClick={closeCart}
             aria-label="Fermer"
-            className="grid size-9 place-items-center rounded-full bg-cream-deep text-ink transition hover:bg-sand"
+            className="grid size-10 place-items-center rounded-full bg-cream-deep text-ink transition hover:bg-sand active:scale-95 md:size-9"
           >
             <X className="size-4.5" />
           </button>
@@ -102,7 +102,7 @@ export function CartSheet() {
                           type="button"
                           onClick={() => removeLine(line.key)}
                           aria-label={`Retirer ${line.name}`}
-                          className="grid size-7 shrink-0 place-items-center rounded-full text-muted transition hover:bg-red-50 hover:text-red-600"
+                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-red-50 hover:text-red-600 active:scale-95 md:size-7"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -113,16 +113,16 @@ export function CartSheet() {
                             type="button"
                             onClick={() => setQuantity(line.key, line.quantity - 1)}
                             aria-label={`Diminuer la quantité de ${line.name}`}
-                            className="grid size-7 place-items-center rounded-full text-ink transition hover:bg-cream-deep"
+                            className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-cream-deep active:scale-95 md:size-7"
                           >
                             <Minus className="size-3.5" />
                           </button>
-                          <span className="w-6 text-center text-xs font-bold">{line.quantity}</span>
+                          <span className="w-7 text-center text-sm font-bold md:w-6 md:text-xs">{line.quantity}</span>
                           <button
                             type="button"
                             onClick={() => setQuantity(line.key, line.quantity + 1)}
                             aria-label={`Augmenter la quantité de ${line.name}`}
-                            className="grid size-7 place-items-center rounded-full text-ink transition hover:bg-cream-deep"
+                            className="grid size-10 place-items-center rounded-full text-ink transition hover:bg-cream-deep active:scale-95 md:size-7"
                           >
                             <Plus className="size-3.5" />
                           </button>

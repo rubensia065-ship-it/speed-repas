@@ -39,14 +39,15 @@ export function MenuToolbar({ initialQuery, sort }: { initialQuery: string; sort
         }}
         role="search"
       >
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-[18px] -translate-y-1/2 text-muted" />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Rechercher un plat par nom…"
           aria-label="Rechercher un produit"
-          className="h-[50px] w-full rounded-2xl border border-line bg-white/80 pl-11 pr-24 text-[15px] outline-none transition placeholder:text-muted/80 focus:border-orange/50 focus:bg-white focus:ring-4 focus:ring-orange/10"
+          enterKeyHint="search"
+          className="h-[52px] w-full rounded-2xl border border-line bg-white/80 pl-11 pr-24 text-base outline-none transition placeholder:text-muted/80 focus:border-orange/50 focus:bg-white focus:ring-4 focus:ring-orange/10 sm:text-[15px]"
         />
         {query ? (
           <button
@@ -56,14 +57,14 @@ export function MenuToolbar({ initialQuery, sort }: { initialQuery: string; sort
               setQuery("");
               push({ q: "" });
             }}
-            className="absolute right-[5.2rem] top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-cream-deep hover:text-ink"
+            className="absolute right-[5.3rem] top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-cream-deep hover:text-ink sm:size-8"
           >
             <X className="size-4" />
           </button>
         ) : null}
         <button
           type="submit"
-          className="absolute right-1.5 top-1/2 h-[38px] -translate-y-1/2 rounded-xl bg-ink px-4 text-xs font-bold text-cream transition hover:bg-orange"
+          className="absolute right-1.5 top-1/2 grid h-11 min-w-[4.4rem] -translate-y-1/2 place-items-center rounded-xl bg-ink px-4 text-sm font-bold text-cream transition hover:bg-orange active:scale-95 sm:h-[38px] sm:text-xs"
         >
           Chercher
         </button>

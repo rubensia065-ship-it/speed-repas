@@ -221,6 +221,13 @@ export function CheckoutForm({
         address: fulfillment === "pickup" ? "" : address.trim(),
         neighborhood: fulfillment === "pickup" ? "Retrait sur place" : neighborhood,
       });
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try {
+          navigator.vibrate([40, 60, 40]);
+        } catch {
+          // Retour haptique indisponible (iOS).
+        }
+      }
       clear();
       router.push(`/commande/${data.trackingToken}`);
     } catch (error) {
@@ -324,6 +331,8 @@ export function CheckoutForm({
               onChange={setCustomerName}
               placeholder="Ex. Awa Traoré"
               autoComplete="name"
+              autoCapitalize="words"
+              enterKeyHint="next"
               error={errors.customerName}
               required
             />
@@ -335,6 +344,7 @@ export function CheckoutForm({
               type="tel"
               autoComplete="tel"
               inputMode="tel"
+              enterKeyHint="next"
               error={errors.phone}
               required
             />
@@ -345,7 +355,7 @@ export function CheckoutForm({
                   <select
                     value={neighborhood}
                     onChange={(event) => setNeighborhood(event.target.value)}
-                    className="h-11 w-full cursor-pointer rounded-xl border border-line bg-white px-3 text-sm outline-none focus:border-orange/50 focus:ring-4 focus:ring-orange/10"
+                    className="h-12 w-full cursor-pointer rounded-xl border border-line bg-white px-3.5 outline-none focus:border-orange/50 focus:ring-4 focus:ring-orange/10 sm:h-11 sm:text-sm"
                   >
                     {zones.map((item) => (
                       <option key={item.id} value={item.name}>
@@ -365,6 +375,8 @@ export function CheckoutForm({
                   onChange={setAddress}
                   placeholder="Rue, secteur, repère…"
                   autoComplete="street-address"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
                   error={errors.address}
                   required
                 />
@@ -382,7 +394,8 @@ export function CheckoutForm({
                   placeholder="Un repère pour vous trouver, une porte, un étage…"
                   rows={3}
                   maxLength={500}
-                  className="w-full resize-none rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange/50 focus:ring-4 focus:ring-orange/10"
+                  enterKeyHint="done"
+                  className="w-full resize-none rounded-xl border border-line bg-white px-3.5 py-3 outline-none transition focus:border-orange/50 focus:ring-4 focus:ring-orange/10 sm:py-2.5 sm:text-sm"
                 />
               </label>
             </div>
@@ -494,9 +507,9 @@ export function CheckoutForm({
 
         <Link
           href="/menu"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted transition hover:text-orange"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted transition hover:text-orange sm:text-xs"
         >
-          <ArrowLeft className="size-3.5" /> Continuer mes achats
+          <ArrowLeft className="size-4" /> Continuer mes achats
         </Link>
       </div>
 
@@ -599,6 +612,8 @@ function Field({
   placeholder,
   type = "text",
   autoComplete,
+  autoCapitalize,
+  enterKeyHint,
   inputMode,
   error,
   required,
@@ -609,6 +624,8 @@ function Field({
   placeholder?: string;
   type?: string;
   autoComplete?: string;
+  autoCapitalize?: "off" | "none" | "sentences" | "words" | "characters";
+  enterKeyHint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
   inputMode?: "text" | "tel" | "email";
   error?: string;
   required?: boolean;
@@ -624,8 +641,10 @@ function Field({
         placeholder={placeholder}
         type={type}
         autoComplete={autoComplete}
+        autoCapitalize={autoCapitalize}
+        enterKeyHint={enterKeyHint}
         inputMode={inputMode}
-        className={`h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none transition focus:ring-4 ${
+        className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base outline-none transition focus:ring-4 sm:h-11 sm:text-sm ${
           error
             ? "border-red-300 focus:border-red-400 focus:ring-red-100"
             : "border-line focus:border-orange/50 focus:ring-orange/10"

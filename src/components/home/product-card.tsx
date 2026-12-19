@@ -89,7 +89,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             <Link
               href={`/menu/${product.slug}`}
               aria-label={`Choisir les options de ${product.name}`}
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-white shadow-[0_8px_18px_-10px_rgba(240,90,40,0.95)] transition duration-200 hover:scale-105 hover:bg-orange-deep active:scale-95 sm:size-10"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-white shadow-[0_8px_18px_-10px_rgba(240,90,40,0.95)] transition duration-200 hover:scale-105 hover:bg-orange-deep active:scale-95 sm:size-10"
             >
               <Plus className="size-[18px]" strokeWidth={2.5} />
             </Link>
@@ -98,7 +98,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               type="button"
               onClick={quickAdd}
               aria-label={`Ajouter ${product.name} au panier`}
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-white shadow-[0_8px_18px_-10px_rgba(240,90,40,0.95)] transition duration-200 hover:scale-105 hover:bg-orange-deep active:scale-95 sm:size-10"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-white shadow-[0_8px_18px_-10px_rgba(240,90,40,0.95)] transition duration-200 hover:scale-105 hover:bg-orange-deep active:scale-95 sm:size-10"
             >
               <Plus className="size-[18px]" strokeWidth={2.5} />
             </button>

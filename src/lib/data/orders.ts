@@ -181,6 +181,20 @@ export async function placeOrder(rawPayload: OrderPayload): Promise<PlaceOrderRe
         status: "pending",
         created_at: now,
       });
+      db.notifications ??= [];
+      db.notifications.unshift({
+        id: randomUUID(),
+        order_id: order.id,
+        type: "new_order",
+        title: "Nouvelle commande reçue !",
+        order_number: order.order_number,
+        customer_name: order.customer_name,
+        driver_name: null,
+        amount_fcfa: order.total_fcfa,
+        delivered_at: now,
+        is_read: false,
+        created_at: now,
+      });
 
       return {
         orderNumber: order.order_number,
